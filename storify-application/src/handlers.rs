@@ -1,7 +1,7 @@
 use storify_domain::commands::{CreateDirectory, CreateSpace, CreateUser, StoreFile};
 use storify_domain::entities::{Directory, Space, StoredFile, User};
-use storify_domain::errors::UserError;
-use storify_domain::ports::UserRepository;
+use storify_domain::errors::{DirectoryError, FileError, SpaceError, UserError};
+use crate::persistence_ports::{DirectoryRepository, FileRepository, SpaceRepository, UserRepository};
 use storify_domain::value_objects::{DirectoryId, FileId, SpaceId, UserId};
 
 pub struct UserHandler {
@@ -26,49 +26,68 @@ impl UserHandler {
 }
 
 pub struct SpaceHandler {
-
+    space_repo: Box<dyn SpaceRepository>,
 }
 
 impl SpaceHandler {
-    pub fn receive(command: CreateSpace) -> SpaceId {
+    pub fn new(space_repo: Box<dyn SpaceRepository>) -> Self {
+        Self { space_repo }
+    }
+
+    pub fn receive(&self, command: CreateSpace) -> Result<SpaceId, SpaceError> {
         println!("Received command: {:?}", command);
         let CreateSpace { space_name, user_id } = command;
         let new_space = Space::new(space_name, user_id);
 
-        new_space.id()
+        self.space_repo.save_space(&new_space)?;
+
+        Ok(new_space.id())
     }
 }
 
 pub struct DirectoryHandler {
-
+    directory_repo: Box<dyn DirectoryRepository>,
 }
 
 impl DirectoryHandler {
-    pub fn receive(command: CreateDirectory) -> DirectoryId {
+    pub fn new(directory_repo: Box<dyn DirectoryRepository>) -> Self {
+        Self { directory_repo }
+    }
+
+    pub fn receive(&self, command: CreateDirectory) -> Result<DirectoryId, DirectoryError> {
         println!("Received command: {:?}", command);
         let CreateDirectory { directory_name, owning_space_id } = command;
         let new_directory = Directory::new(owning_space_id, directory_name);
 
-        new_directory.id()
+        self.directory_repo.save_directory(&new_directory)?;
+
+        Ok(new_directory.id())
     }
 }
 
 pub struct FileHandler {
-
+    file_repo: Box<dyn FileRepository>,
 }
 
 impl FileHandler {
-    pub fn receive(command: StoreFile) -> FileId {
+    pub fn new(file_repo: Box<dyn FileRepository>) -> Self {
+        Self { file_repo }
+    }
+
+    pub fn receive(&self, command: StoreFile) -> Result<FileId, FileError> {
         println!("Received command: {:?}", command);
         let StoreFile { owning_directory_id, file_name } = command;
         let new_file = StoredFile::new(file_name, owning_directory_id);
 
-        new_file.id()
+        self.file_repo.save_file(&new_file)?;
+
+        Ok(new_file.id())
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::error::Error;
     use super::*;
     use storify_domain::value_objects::{DirectoryName, FileName, SpaceName, UserName};
     use mockall::mock;
@@ -77,15 +96,28 @@ mod tests {
         NoOpRepository {}
 
         impl UserRepository for NoOpRepository {
-            fn create_user(&self, command: CreateUser) -> Result<User, UserError>;
-            fn get_user_by_id(&self, user_id: UserId) -> Result<Option<User>, UserError>;
+            fn get_user_by_id(&self, user_id: &UserId) -> Result<Option<User>, UserError>;
             fn get_all_users(&self) -> Result<Vec<User>, UserError>;
             fn save_user(&self, user: &User) -> Result<(), UserError>;
+        }
+
+        impl SpaceRepository for NoOpRepository {
+            fn save_space(&self, space: &Space) -> Result<(), SpaceError>;
+            fn get_space_by_id(&self, space_id: &SpaceId) -> Result<Option<Space>, SpaceError>;
+            fn get_all_spaces(&self) -> Result<Vec<Space>, SpaceError>;
+        }
+
+        impl DirectoryRepository for NoOpRepository {
+            fn save_directory(&self, directory: &Directory) -> Result<(), DirectoryError>;
+        }
+
+        impl FileRepository for NoOpRepository {
+            fn save_file(&self, file: &StoredFile) -> Result<(), FileError>;
         }
     }
 
     #[test]
-    fn test_receive_create_user() -> Result<(), Box<dyn std::error::Error>> {
+    fn test_receive_create_user() -> Result<(), Box<dyn Error>> {
         let mut mock_repo = MockNoOpRepository::new();
         mock_repo.expect_save_user().once().returning(|_| Ok(()));
         let handler = UserHandler::new(Box::new(mock_repo));
@@ -98,20 +130,26 @@ mod tests {
     }
 
     #[test]
-    fn test_receive_create_space() -> Result<(), Box<dyn std::error::Error>> {
+    fn test_receive_create_space() -> Result<(), Box<dyn Error>> {
+        let mut mock_repo = MockNoOpRepository::new();
+        mock_repo.expect_save_space().once().returning(|_| Ok(()));
+        let handler = SpaceHandler::new(Box::new(mock_repo));
         let user_name = UserName::new("Testy Mc Testboy")?;
         let user = User::new(user_name);
         let user_id = user.id();
         let space_name = SpaceName::new("Testies awesome testspace")?;
         let create_space_command = CreateSpace::new(space_name, user_id);
 
-        SpaceHandler::receive(create_space_command);
+        handler.receive(create_space_command)?;
 
         Ok(())
     }
 
     #[test]
-    fn test_receive_create_directory() -> Result<(), Box<dyn std::error::Error>> {
+    fn test_receive_create_directory() -> Result<(), Box<dyn Error>> {
+        let mut mock_repo = MockNoOpRepository::new();
+        mock_repo.expect_save_directory().once().returning(|_| Ok(()));
+        let handler = DirectoryHandler::new(Box::new(mock_repo));
         let user_name = UserName::new("Testy Mc Testboy")?;
         let user = User::new(user_name);
         let user_id = user.id();
@@ -120,13 +158,16 @@ mod tests {
         let dir_name = DirectoryName::new("Testies fancy new directory")?;
         let create_dir_command = CreateDirectory::new(space.id(), dir_name);
 
-        DirectoryHandler::receive(create_dir_command);
+        handler.receive(create_dir_command)?;
 
         Ok(())
     }
 
     #[test]
-    fn test_receive_store_file() -> Result<(), Box<dyn std::error::Error>> {
+    fn test_receive_store_file() -> Result<(), Box<dyn Error>> {
+        let mut mock_repo = MockNoOpRepository::new();
+        mock_repo.expect_save_file().once().returning(|_| Ok(()));
+        let handler = FileHandler::new(Box::new(mock_repo));
         let user_name = UserName::new("Testy Mc Testboy")?;
         let user = User::new(user_name);
         let user_id = user.id();
@@ -135,7 +176,7 @@ mod tests {
         let file_name = FileName::new("Testies terrific file")?;
         let store_file_command = StoreFile::new(space.directory_id(), file_name);
 
-        FileHandler::receive(store_file_command);
+        handler.receive(store_file_command)?;
 
         Ok(())
     }
