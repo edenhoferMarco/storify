@@ -6,3 +6,6 @@ edition = "2024"
 [dependencies]
 storify-domain = {path = "../storify-domain"}
 thiserror = { workspace = true }
+
+[dev-dependencies]
+mockall = "0.15.0"

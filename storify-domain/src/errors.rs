@@ -28,6 +28,8 @@ pub enum FileNameError {
 pub enum UserError {
     #[error("The username '{0}' is already taken!")]
     UsernameAlreadyTaken(String),
+    #[error("An internal error happened! '{0}")]
+    InternalError(String),
 }
 
 #[derive(Error, Debug)]

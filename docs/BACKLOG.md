@@ -6,9 +6,12 @@
   - [ ] Traits (ports in domain)
   - [ ] Impl (Adapters in infrastructure)
 - [ ] Implement Application Ports (use cases? handlers? - research!)
-
-## Open Topics
-
+- [ ] Implement DomainEvents
+- [ ] Implement message bus / messaging system
+  - [ ] Traits
+  - [ ] Impl
+- [ ] Research alternative messaging system e.g. nats.io
+  - [ ] exchange implementation with alternative
 
 ## Done
 - [x] DDD create

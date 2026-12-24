@@ -1,18 +1,27 @@
 use storify_domain::commands::{CreateDirectory, CreateSpace, CreateUser, StoreFile};
 use storify_domain::entities::{Directory, Space, StoredFile, User};
+use storify_domain::errors::UserError;
+use storify_domain::ports::UserRepository;
 use storify_domain::value_objects::{DirectoryId, FileId, SpaceId, UserId};
 
 pub struct UserHandler {
+    user_repo: Box<dyn UserRepository>,
 
 }
 
 impl UserHandler {
-    pub fn receive(command: CreateUser) -> UserId {
+    pub fn new(user_repo: Box<dyn UserRepository>) -> Self {
+        Self { user_repo }
+    }
+
+    pub fn receive(&self, command: CreateUser) -> Result<UserId, UserError> {
         println!("Received command: {:?}", command);
         let CreateUser { user_name } = command;
         let new_user = User::new(user_name);
 
-        new_user.id()
+        self.user_repo.save_user(&new_user)?;
+
+        Ok(new_user.id())
     }
 }
 
@@ -62,12 +71,28 @@ impl FileHandler {
 mod tests {
     use super::*;
     use storify_domain::value_objects::{DirectoryName, FileName, SpaceName, UserName};
+    use mockall::mock;
+
+    mock! {
+        NoOpRepository {}
+
+        impl UserRepository for NoOpRepository {
+            fn create_user(&self, command: CreateUser) -> Result<User, UserError>;
+            fn get_user_by_id(&self, user_id: UserId) -> Result<Option<User>, UserError>;
+            fn get_all_users(&self) -> Result<Vec<User>, UserError>;
+            fn save_user(&self, user: &User) -> Result<(), UserError>;
+        }
+    }
+
     #[test]
     fn test_receive_create_user() -> Result<(), Box<dyn std::error::Error>> {
+        let mut mock_repo = MockNoOpRepository::new();
+        mock_repo.expect_save_user().once().returning(|_| Ok(()));
+        let handler = UserHandler::new(Box::new(mock_repo));
         let user_name = UserName::new("Testy Mc Testboy")?;
         let create_user_command = CreateUser::new(user_name);
 
-        UserHandler::receive(create_user_command);
+        handler.receive(create_user_command)?;
 
         Ok(())
     }
