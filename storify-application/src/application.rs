@@ -1,9 +1,9 @@
+use crate::ports::FileSystem;
 use storify_domain::commands::CreateUser;
 use storify_domain::entities::User;
 use storify_domain::errors::UserError;
 use storify_domain::ports::UserRepository;
-use storify_domain::value_objects::{UserId, UserName};
-use crate::ports::FileSystem;
+use storify_domain::value_objects::UserId;
 
 pub struct Application {
     user_repo: Box<dyn UserRepository>,

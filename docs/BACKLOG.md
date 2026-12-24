@@ -5,7 +5,7 @@
 - [ ] Implement Repositories
   - [ ] Traits (ports in domain)
   - [ ] Impl (Adapters in infrastructure)
-- [ ] Implement Application Ports (usecases? handlers? - research!)
+- [ ] Implement Application Ports (use cases? handlers? - research!)
 
 ## Open Topics
 
