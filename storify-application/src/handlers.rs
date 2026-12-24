@@ -1,12 +1,13 @@
+use crate::persistence_ports::{
+    DirectoryRepository, FileRepository, SpaceRepository, UserRepository,
+};
 use storify_domain::commands::{CreateDirectory, CreateSpace, CreateUser, StoreFile};
 use storify_domain::entities::{Directory, Space, StoredFile, User};
 use storify_domain::errors::{DirectoryError, FileError, SpaceError, UserError};
-use crate::persistence_ports::{DirectoryRepository, FileRepository, SpaceRepository, UserRepository};
 use storify_domain::value_objects::{DirectoryId, FileId, SpaceId, UserId};
 
 pub struct UserHandler {
     user_repo: Box<dyn UserRepository>,
-
 }
 
 impl UserHandler {
@@ -36,7 +37,10 @@ impl SpaceHandler {
 
     pub fn receive(&self, command: CreateSpace) -> Result<SpaceId, SpaceError> {
         println!("Received command: {:?}", command);
-        let CreateSpace { space_name, user_id } = command;
+        let CreateSpace {
+            space_name,
+            user_id,
+        } = command;
         let new_space = Space::new(space_name, user_id);
 
         self.space_repo.save_space(&new_space)?;
@@ -56,7 +60,10 @@ impl DirectoryHandler {
 
     pub fn receive(&self, command: CreateDirectory) -> Result<DirectoryId, DirectoryError> {
         println!("Received command: {:?}", command);
-        let CreateDirectory { directory_name, owning_space_id } = command;
+        let CreateDirectory {
+            directory_name,
+            owning_space_id,
+        } = command;
         let new_directory = Directory::new(owning_space_id, directory_name);
 
         self.directory_repo.save_directory(&new_directory)?;
@@ -76,7 +83,10 @@ impl FileHandler {
 
     pub fn receive(&self, command: StoreFile) -> Result<FileId, FileError> {
         println!("Received command: {:?}", command);
-        let StoreFile { owning_directory_id, file_name } = command;
+        let StoreFile {
+            owning_directory_id,
+            file_name,
+        } = command;
         let new_file = StoredFile::new(file_name, owning_directory_id);
 
         self.file_repo.save_file(&new_file)?;
@@ -87,10 +97,10 @@ impl FileHandler {
 
 #[cfg(test)]
 mod tests {
-    use std::error::Error;
     use super::*;
-    use storify_domain::value_objects::{DirectoryName, FileName, SpaceName, UserName};
     use mockall::mock;
+    use std::error::Error;
+    use storify_domain::value_objects::{DirectoryName, FileName, SpaceName, UserName};
 
     mock! {
         NoOpRepository {}
@@ -148,7 +158,10 @@ mod tests {
     #[test]
     fn test_receive_create_directory() -> Result<(), Box<dyn Error>> {
         let mut mock_repo = MockNoOpRepository::new();
-        mock_repo.expect_save_directory().once().returning(|_| Ok(()));
+        mock_repo
+            .expect_save_directory()
+            .once()
+            .returning(|_| Ok(()));
         let handler = DirectoryHandler::new(Box::new(mock_repo));
         let user_name = UserName::new("Testy Mc Testboy")?;
         let user = User::new(user_name);

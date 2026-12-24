@@ -1,4 +1,6 @@
-use crate::value_objects::{DirectoryId, DirectoryName, FileId, FileName, Permission, SpaceId, SpaceName, UserId, UserName};
+use crate::value_objects::{
+    DirectoryId, DirectoryName, FileId, FileName, Permission, SpaceId, SpaceName, UserId, UserName,
+};
 
 pub struct User {
     id: UserId,
@@ -7,7 +9,10 @@ pub struct User {
 
 impl User {
     pub fn new(name: UserName) -> User {
-        Self { id: UserId::new(), name }
+        Self {
+            id: UserId::new(),
+            name,
+        }
     }
 
     pub fn id(&self) -> UserId {
@@ -26,7 +31,10 @@ pub struct Member {
 
 impl Member {
     pub fn new(user_id: UserId, permission: Permission) -> Self {
-        Self { user_id, permission }
+        Self {
+            user_id,
+            permission,
+        }
     }
 
     pub fn user_id(&self) -> UserId {
@@ -52,7 +60,13 @@ impl Directory {
         let directories = Vec::new();
         let files = Vec::new();
 
-        Self { id, name, owning_space_id, files, directories }
+        Self {
+            id,
+            name,
+            owning_space_id,
+            files,
+            directories,
+        }
     }
 
     pub fn id(&self) -> DirectoryId {
@@ -95,7 +109,12 @@ impl Space {
         let root_dir_id = root_dir.id();
         let members: Vec<Member> = vec![owner];
 
-        Self { id, name, directory_id:root_dir_id, members }
+        Self {
+            id,
+            name,
+            directory_id: root_dir_id,
+            members,
+        }
     }
 
     pub fn id(&self) -> SpaceId {
@@ -125,7 +144,11 @@ impl StoredFile {
     pub fn new(name: FileName, owning_directory_id: DirectoryId) -> Self {
         let id = FileId::new();
 
-        Self { id, name, directory_id: owning_directory_id }
+        Self {
+            id,
+            name,
+            directory_id: owning_directory_id,
+        }
     }
 
     pub fn id(&self) -> FileId {

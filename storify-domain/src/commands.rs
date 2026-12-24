@@ -1,4 +1,6 @@
-use crate::value_objects::{DirectoryId, DirectoryName, FileId, FileName, Permission, SpaceId, SpaceName, UserId, UserName};
+use crate::value_objects::{
+    DirectoryId, DirectoryName, FileId, FileName, Permission, SpaceId, SpaceName, UserId, UserName,
+};
 
 #[derive(Debug)]
 pub struct CreateUser {
@@ -30,7 +32,10 @@ pub struct CreateSpace {
 
 impl CreateSpace {
     pub fn new(space_name: SpaceName, user_id: UserId) -> Self {
-        Self { space_name, user_id }
+        Self {
+            space_name,
+            user_id,
+        }
     }
 }
 
@@ -54,7 +59,11 @@ pub struct TransferOwnership {
 
 impl TransferOwnership {
     pub fn new(space_id: SpaceId, current_owner: UserId, new_owner: UserId) -> Self {
-        Self { space_id, current_owner, new_owner }
+        Self {
+            space_id,
+            current_owner,
+            new_owner,
+        }
     }
 }
 
@@ -62,12 +71,16 @@ impl TransferOwnership {
 pub struct AddMember {
     pub space_id: SpaceId,
     pub new_member_id: UserId,
-    pub permission: Permission
+    pub permission: Permission,
 }
 
 impl AddMember {
     pub fn new(space_id: SpaceId, new_member_id: UserId, permission: Permission) -> Self {
-        Self { space_id, new_member_id, permission }
+        Self {
+            space_id,
+            new_member_id,
+            permission,
+        }
     }
 }
 
@@ -79,7 +92,10 @@ pub struct RemoveMember {
 
 impl RemoveMember {
     pub fn new(space_id: SpaceId, member_to_remove_id: UserId) -> Self {
-        Self { space_id, member_to_remove_id }
+        Self {
+            space_id,
+            member_to_remove_id,
+        }
     }
 }
 
@@ -87,12 +103,16 @@ impl RemoveMember {
 pub struct ChangePermission {
     pub space_id: SpaceId,
     pub member_id: UserId,
-    pub new_permission: Permission
+    pub new_permission: Permission,
 }
 
 impl ChangePermission {
     pub fn new(space_id: SpaceId, member_id: UserId, new_permission: Permission) -> Self {
-        Self { space_id, member_id, new_permission }
+        Self {
+            space_id,
+            member_id,
+            new_permission,
+        }
     }
 }
 
@@ -104,7 +124,10 @@ pub struct CreateDirectory {
 
 impl CreateDirectory {
     pub fn new(owning_space_id: SpaceId, directory_name: DirectoryName) -> Self {
-        Self { owning_space_id, directory_name }
+        Self {
+            owning_space_id,
+            directory_name,
+        }
     }
 }
 
@@ -127,7 +150,10 @@ pub struct StoreFile {
 
 impl StoreFile {
     pub fn new(owning_directory_id: DirectoryId, file_name: FileName) -> Self {
-        Self { owning_directory_id, file_name }
+        Self {
+            owning_directory_id,
+            file_name,
+        }
     }
 }
 

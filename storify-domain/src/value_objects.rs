@@ -2,8 +2,8 @@
 // as a meaningful default. This is why Default is not implemented and this rule disabled for this.
 #![allow(clippy::new_without_default)]
 
-use uuid::Uuid;
 use crate::errors::{DirectoryNameError, FileNameError, SpaceNameError, UserNameError};
+use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub struct FileId(Uuid);
@@ -43,7 +43,6 @@ impl SpaceId {
     }
 }
 
-
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub struct UserId(Uuid);
 
@@ -64,7 +63,7 @@ impl UserName {
     pub fn new(name: impl Into<String>) -> Result<UserName, UserNameError> {
         let owned_name = name.into();
         let validated_name = Self::validate_name(&owned_name)?;
-        
+
         Ok(Self(validated_name))
     }
 
@@ -153,10 +152,9 @@ impl FileName {
     }
 }
 
-
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum Permission {
     Read,
     Write,
-    Own
+    Own,
 }
