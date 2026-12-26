@@ -22,6 +22,10 @@ impl User {
     pub fn name(&self) -> &UserName {
         &self.name
     }
+
+    pub fn rename(&mut self, name: UserName) {
+        self.name = name;
+    }
 }
 
 pub struct Member {

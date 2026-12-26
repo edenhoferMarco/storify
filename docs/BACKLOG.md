@@ -3,8 +3,10 @@
 
 ## What to do / do next
 - [ ] Implement Repositories
-  - [ ] Traits (ports in domain)
-  - [ ] Impl (Adapters in infrastructure)
+  - [x] Traits (ports)
+  - [ ] **IN PROGRESS** Impl (Adapters in infrastructure)
+    - [ ] **IN PROGRESS** User
+      - [ ] Create Table statements? Research best practice!
 - [ ] Implement Application Ports (use cases? handlers? - research!)
 - [ ] Implement DomainEvents
 - [ ] Implement message bus / messaging system

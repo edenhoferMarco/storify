@@ -6,3 +6,7 @@ edition = "2024"
 [dependencies]
 storify-domain = {path = "../storify-domain"}
 storify-application = {path = "../storify-application"}
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+
+[dev-dependencies]
+tempfile = "3"
