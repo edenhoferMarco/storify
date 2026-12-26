@@ -12,6 +12,7 @@
   - [ ] Impl
 - [ ] Research alternative messaging system e.g. nats.io
   - [ ] exchange implementation with alternative
+- [ ] add logging framework
 
 ## Done
 - [x] DDD create

@@ -187,7 +187,7 @@ mod tests {
         let space_name = SpaceName::new("Testies awesome testspace")?;
         let space = Space::new(space_name, user_id);
         let file_name = FileName::new("Testies terrific file")?;
-        let store_file_command = StoreFile::new(space.directory_id(), file_name);
+        let store_file_command = StoreFile::new(space.root_dir().id(), file_name);
 
         handler.receive(store_file_command)?;
 

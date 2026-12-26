@@ -23,7 +23,7 @@ flowchart TB
 flowchart TB
     Space --> SpaceId
     Space --> SpaceName
-    Space --> DirectoryId
+    Space --> Directory
     Space --> Member
     Member --> Permission
     Member --> UserId

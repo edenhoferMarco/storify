@@ -94,7 +94,7 @@ impl Directory {
 pub struct Space {
     id: SpaceId,
     name: SpaceName,
-    directory_id: DirectoryId,
+    root_dir: Directory,
     members: Vec<Member>,
 }
 
@@ -106,13 +106,12 @@ impl Space {
         let root_dir_name = DirectoryName::new(format!("{name_as_string}_root"))
             .expect("Root directory name cannot be empty if SpaceName is valid!");
         let root_dir = Directory::new(id, root_dir_name);
-        let root_dir_id = root_dir.id();
         let members: Vec<Member> = vec![owner];
 
         Self {
             id,
             name,
-            directory_id: root_dir_id,
+            root_dir,
             members,
         }
     }
@@ -125,8 +124,8 @@ impl Space {
         &self.name
     }
 
-    pub fn directory_id(&self) -> DirectoryId {
-        self.directory_id
+    pub fn root_dir(&self) -> &Directory {
+        &self.root_dir
     }
 
     pub fn members(&self) -> &[Member] {
