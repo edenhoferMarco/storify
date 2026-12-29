@@ -5,3 +5,5 @@ members = ["storify-application", "storify-domain", "storify-infrastructure"]
 [workspace.dependencies]
 uuid = { version = "1.29.2", features = ["v7", "serde"] }
 thiserror = { version = "2.0.21" }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+rusqlite_migration = { version = "2.9.0" }

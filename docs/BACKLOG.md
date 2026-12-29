@@ -6,7 +6,9 @@
   - [x] Traits (ports)
   - [ ] **IN PROGRESS** Impl (Adapters in infrastructure)
     - [ ] **IN PROGRESS** User
-      - [ ] Create Table statements? Research best practice!
+    - [ ] **IN PROGRESS** Setup
+      - [ ] Connection Pooling via r2d2
+      - [x] Table setup via rusqlite_migrate
 - [ ] Implement Application Ports (use cases? handlers? - research!)
 - [ ] Implement DomainEvents
 - [ ] Implement message bus / messaging system
