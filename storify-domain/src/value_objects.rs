@@ -3,6 +3,7 @@
 #![allow(clippy::new_without_default)]
 
 use crate::errors::{DirectoryNameError, FileNameError, SpaceNameError, UserNameError};
+use std::str::FromStr;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -53,6 +54,20 @@ impl UserId {
 
     pub fn as_uuid(&self) -> &Uuid {
         &self.0
+    }
+}
+
+impl From<Uuid> for UserId {
+    fn from(uuid: Uuid) -> Self {
+        Self(uuid)
+    }
+}
+
+impl FromStr for UserId {
+    type Err = uuid::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(Self(Uuid::from_str(s)?))
     }
 }
 

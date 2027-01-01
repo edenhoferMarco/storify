@@ -8,7 +8,7 @@ pub struct User {
 }
 
 impl User {
-    pub fn new(name: UserName) -> User {
+    pub fn new(name: UserName) -> Self {
         Self {
             id: UserId::new(),
             name,
@@ -25,6 +25,15 @@ impl User {
 
     pub fn rename(&mut self, name: UserName) {
         self.name = name;
+    }
+}
+
+impl From<(UserId, UserName)> for User {
+    fn from(value: (UserId, UserName)) -> Self {
+        Self {
+            id: value.0,
+            name: value.1,
+        }
     }
 }
 
