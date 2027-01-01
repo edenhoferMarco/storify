@@ -3,10 +3,12 @@ use crate::persistence::sqlite::config::SqliteConfig;
 use crate::persistence::sqlite::sqlite_user_repo::SqliteUserRepo;
 use rusqlite::Connection;
 use rusqlite_migration::{M, Migrations};
-use storify_application::persistence_ports::UserRepository;
-use storify_domain::entities::User;
-use storify_domain::errors::UserError;
-use storify_domain::value_objects::UserId;
+use storify_application::persistence_ports::{
+    DirectoryRepository, FileRepository, SpaceRepository, UserRepository,
+};
+use storify_domain::entities::{Directory, Space, StoredFile, User};
+use storify_domain::errors::{DirectoryError, FileError, SpaceError, UserError};
+use storify_domain::value_objects::{SpaceId, UserId};
 
 pub mod config;
 pub mod sqlite_user_repo;
@@ -61,5 +63,31 @@ impl UserRepository for SqliteDatabaseConnection {
 
     fn save_user(&self, user: &User) -> Result<(), UserError> {
         SqliteUserRepo::save_user(&self.connection, user)
+    }
+}
+
+impl SpaceRepository for SqliteDatabaseConnection {
+    fn save_space(&self, space: &Space) -> Result<(), SpaceError> {
+        todo!()
+    }
+
+    fn get_space_by_id(&self, space_id: &SpaceId) -> Result<Option<Space>, SpaceError> {
+        todo!()
+    }
+
+    fn get_all_spaces(&self) -> Result<Vec<Space>, SpaceError> {
+        todo!()
+    }
+}
+
+impl DirectoryRepository for SqliteDatabaseConnection {
+    fn save_directory(&self, directory: &Directory) -> Result<(), DirectoryError> {
+        todo!()
+    }
+}
+
+impl FileRepository for SqliteDatabaseConnection {
+    fn save_file(&self, file: &StoredFile) -> Result<(), FileError> {
+        todo!()
     }
 }
