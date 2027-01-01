@@ -33,3 +33,4 @@
 ## Parking space
 - [ ] Are Directory and File belonging to the same Aggregate Root Space? Or are they own Aggregates? Research in DDD book!
 - [ ] Associated types instead of generics for Repository Owner?
+- [ ] String in SqliteConfig → Path?

@@ -1,18 +1,17 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use std::str::FromStr;
-use storify_application::persistence_ports::UserRepository;
 use storify_domain::entities::User;
 use storify_domain::errors::UserError;
 use storify_domain::value_objects::{UserId, UserName};
 
-pub struct SqliteUserRepo {
-    connection: Connection,
-}
+pub struct SqliteUserRepo {}
 
-impl UserRepository for SqliteUserRepo {
-    fn get_user_by_id(&self, user_id: &UserId) -> Result<Option<User>, UserError> {
-        let user_row = self
-            .connection
+impl SqliteUserRepo {
+    pub fn get_user_by_id(
+        connection: &Connection,
+        user_id: &UserId,
+    ) -> Result<Option<User>, UserError> {
+        let user_row = connection
             .query_row(
                 "SELECT user_id, name FROM users WHERE user_id = ?1",
                 params![user_id.as_uuid().to_string()],
@@ -26,9 +25,8 @@ impl UserRepository for SqliteUserRepo {
             .transpose()
     }
 
-    fn get_all_users(&self) -> Result<Vec<User>, UserError> {
-        let mut statement = self
-            .connection
+    pub fn get_all_users(connection: &Connection) -> Result<Vec<User>, UserError> {
+        let mut statement = connection
             .prepare("SELECT user_id, name FROM users ORDER BY user_id")
             .map_err(Self::map_sqlite_error)?;
         let rows = statement
@@ -44,17 +42,7 @@ impl UserRepository for SqliteUserRepo {
         .collect()
     }
 
-    fn save_user(&self, user: &User) -> Result<(), UserError> {
-        Self::save_user(&self.connection, user)
-    }
-}
-
-impl SqliteUserRepo {
-    pub fn new(connection: Connection) -> Self {
-        Self { connection }
-    }
-
-    fn save_user(connection: &Connection, user: &User) -> Result<(), UserError> {
+    pub fn save_user(connection: &Connection, user: &User) -> Result<(), UserError> {
         connection
             .execute(
                 "INSERT INTO users (user_id, name) VALUES (?1, ?2) \
@@ -84,7 +72,7 @@ impl SqliteUserRepo {
 mod tests {
     use super::*;
 
-    fn repository() -> SqliteUserRepo {
+    fn in_memory_connection() -> Connection {
         let connection = Connection::open_in_memory().unwrap();
         connection
             .execute(
@@ -96,17 +84,19 @@ mod tests {
             )
             .unwrap();
 
-        SqliteUserRepo::new(connection)
+        connection
     }
 
     #[test]
     fn get_user_by_id_returns_user_with_persisted_id_and_name() {
-        let repository = repository();
+        let connection = in_memory_connection();
         let user = User::new(UserName::new("Ada").unwrap());
         let user_id = user.id();
-        repository.save_user(&user).unwrap();
+        SqliteUserRepo::save_user(&connection, &user).unwrap();
 
-        let loaded_user = repository.get_user_by_id(&user_id).unwrap().unwrap();
+        let loaded_user = SqliteUserRepo::get_user_by_id(&connection, &user_id)
+            .unwrap()
+            .unwrap();
 
         assert_eq!(loaded_user.id(), user_id);
         assert_eq!(loaded_user.name().as_string(), "Ada");
@@ -114,20 +104,24 @@ mod tests {
 
     #[test]
     fn get_user_by_id_returns_none_when_user_does_not_exist() {
-        let repository = repository();
+        let connection = in_memory_connection();
 
-        assert!(repository.get_user_by_id(&UserId::new()).unwrap().is_none());
+        assert!(
+            SqliteUserRepo::get_user_by_id(&connection, &UserId::new())
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
     fn get_all_users_returns_all_persisted_users() {
-        let repository = repository();
+        let connection = in_memory_connection();
         let first = User::new(UserName::new("Ada").unwrap());
         let second = User::new(UserName::new("Grace").unwrap());
-        repository.save_user(&first).unwrap();
-        repository.save_user(&second).unwrap();
+        SqliteUserRepo::save_user(&connection, &first).unwrap();
+        SqliteUserRepo::save_user(&connection, &second).unwrap();
 
-        let users = repository.get_all_users().unwrap();
+        let users = SqliteUserRepo::get_all_users(&connection).unwrap();
 
         assert_eq!(users.len(), 2);
         assert!(users.iter().any(|user| user.id() == first.id()));

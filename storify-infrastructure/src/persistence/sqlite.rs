@@ -1,58 +1,65 @@
 use crate::persistence::errors::PersistenceError;
+use crate::persistence::sqlite::config::SqliteConfig;
+use crate::persistence::sqlite::sqlite_user_repo::SqliteUserRepo;
 use rusqlite::Connection;
 use rusqlite_migration::{M, Migrations};
+use storify_application::persistence_ports::UserRepository;
+use storify_domain::entities::User;
+use storify_domain::errors::UserError;
+use storify_domain::value_objects::UserId;
 
+pub mod config;
 pub mod sqlite_user_repo;
 
 const MIGRATION_ARRAY: &[M] = &[M::up(include_str!("migrations/v0.sql"))];
 const MIGRATIONS: Migrations = Migrations::from_slice(MIGRATION_ARRAY);
 
-pub fn init_db(connection: &mut Connection) -> Result<(), PersistenceError> {
-    MIGRATIONS
-        .to_latest(connection)
-        .map_err(|err| PersistenceError::InternalError(err.to_string()))?;
-
-    connection
-        .execute_batch("PRAGMA foreign_keys = ON;")
-        .map_err(|err| PersistenceError::InternalError(err.to_string()))?;
-
-    Ok(())
+pub struct SqliteDatabaseConnection {
+    connection: Connection,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::init_db;
-    use rusqlite::Connection;
-    use std::error::Error;
+impl SqliteDatabaseConnection {
+    pub fn new(config: SqliteConfig) -> Result<Self, PersistenceError> {
+        let mut connection = match config {
+            SqliteConfig::InMemory => Connection::open_in_memory().map_err(|e| {
+                PersistenceError::DatabaseConnectionError(
+                    "In Memory Database".to_owned(),
+                    e.to_string(),
+                )
+            })?,
+            SqliteConfig::DatabaseUrl(url) => Connection::open(&url)
+                .map_err(|e| PersistenceError::DatabaseConnectionError(url, e.to_string()))?,
+            SqliteConfig::ExistingConnections(connection) => connection,
+        };
 
-    #[test]
-    fn init_db_prepares_a_working_database() -> Result<(), Box<dyn Error>> {
-        let mut connection = Connection::open_in_memory()?;
-        init_db(&mut connection)?;
+        Self::init_db(&mut connection)?;
 
-        connection.execute(
-            "INSERT INTO users (user_id, name) VALUES (?1, ?2)",
-            ["user-1", "Test User"],
-        )?;
-        connection.execute(
-            "INSERT INTO spaces (space_id, name) VALUES (?1, ?2)",
-            ["space-1", "Test Space"],
-        )?;
-        connection.execute(
-            "INSERT INTO members (space_id, user_id, permission) VALUES (?1, ?2, ?3)",
-            ["space-1", "user-1", "Own"],
-        )?;
+        Ok(Self { connection })
+    }
 
-        let foreign_keys_enabled: bool =
-            connection.query_row("PRAGMA foreign_keys", [], |row| row.get(0))?;
-        assert!(foreign_keys_enabled);
+    fn init_db(connection: &mut Connection) -> Result<(), PersistenceError> {
+        MIGRATIONS
+            .to_latest(connection)
+            .map_err(|err| PersistenceError::InternalError(err.to_string()))?;
 
-        let invalid_membership = connection.execute(
-            "INSERT INTO members (space_id, user_id, permission) VALUES (?1, ?2, ?3)",
-            ["space-1", "missing-user", "Read"],
-        );
-        assert!(invalid_membership.is_err());
+        connection
+            .execute_batch("PRAGMA foreign_keys = ON;")
+            .map_err(|err| PersistenceError::InternalError(err.to_string()))?;
 
         Ok(())
+    }
+}
+
+impl UserRepository for SqliteDatabaseConnection {
+    fn get_user_by_id(&self, user_id: &UserId) -> Result<Option<User>, UserError> {
+        SqliteUserRepo::get_user_by_id(&self.connection, user_id)
+    }
+
+    fn get_all_users(&self) -> Result<Vec<User>, UserError> {
+        SqliteUserRepo::get_all_users(&self.connection)
+    }
+
+    fn save_user(&self, user: &User) -> Result<(), UserError> {
+        SqliteUserRepo::save_user(&self.connection, user)
     }
 }

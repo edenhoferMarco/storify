@@ -3,21 +3,16 @@ use std::error::Error;
 use storify_application::persistence_ports::UserRepository;
 use storify_domain::entities::User;
 use storify_domain::value_objects::UserName;
-use storify_infrastructure::persistence::sqlite::sqlite_user_repo::SqliteUserRepo;
+use storify_infrastructure::persistence::sqlite::SqliteDatabaseConnection;
+use storify_infrastructure::persistence::sqlite::config::SqliteConfig;
 use tempfile::NamedTempFile;
 
 #[test]
 fn save_user_persists_the_user() -> Result<(), Box<dyn Error>> {
     let database_file = NamedTempFile::new()?;
-    let connection = Connection::open(database_file.path())?;
-    connection.execute_batch(
-        "CREATE TABLE users (
-            user_id TEXT PRIMARY KEY NOT NULL,
-            name TEXT NOT NULL
-        );",
-    )?;
-
-    let repository = SqliteUserRepo::new(connection);
+    let repository = SqliteDatabaseConnection::new(SqliteConfig::DatabaseUrl(
+        database_file.path().to_str().unwrap().to_owned(),
+    ))?;
     let user = User::new(UserName::new("Testy Mc Testboy")?);
     repository.save_user(&user)?;
     drop(repository);
@@ -38,15 +33,9 @@ fn save_user_persists_the_user() -> Result<(), Box<dyn Error>> {
 #[test]
 fn save_user_updates_the_existing_user() -> Result<(), Box<dyn Error>> {
     let database_file = NamedTempFile::new()?;
-    let connection = Connection::open(database_file.path())?;
-    connection.execute_batch(
-        "CREATE TABLE users (
-            user_id TEXT PRIMARY KEY NOT NULL,
-            name TEXT NOT NULL
-        );",
-    )?;
-
-    let repository = SqliteUserRepo::new(connection);
+    let repository = SqliteDatabaseConnection::new(SqliteConfig::DatabaseUrl(
+        database_file.path().to_str().unwrap().to_owned(),
+    ))?;
     let mut user = User::new(UserName::new("Testy Mc Testboy")?);
     repository.save_user(&user)?;
 
