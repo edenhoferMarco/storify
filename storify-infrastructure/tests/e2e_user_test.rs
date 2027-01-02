@@ -17,14 +17,24 @@ fn e2e_user_gets_persisted_in_database_on_create_command_received() -> Result<()
     let file_system = NoOpFilesystem::new();
     let app = Application::new(&sqlite, &sqlite, &sqlite, &sqlite, &file_system);
     let expected_name = "Testy Mc Testboy";
+    let second_name = "Second Testboy";
     let user_name = UserName::new(expected_name)?;
+    let second_user_name = UserName::new(second_name)?;
 
     let user_id = app.create_user(CreateUser::new(user_name))?;
+    let second_user_id = app.create_user(CreateUser::new(second_user_name))?;
 
     let saved_user = sqlite
         .get_user_by_id(&user_id)?
         .expect("created user should be persisted");
+    let all_users = sqlite.get_all_users()?;
+    let should_be_second_user = all_users
+        .iter()
+        .find(|user| user.name().as_string().eq(second_name))
+        .expect("user should exist");
     assert_eq!(saved_user.id(), user_id);
     assert_eq!(saved_user.name().as_string(), expected_name);
+    assert_eq!(all_users.len(), 2);
+    assert_eq!(should_be_second_user.id(), second_user_id);
     Ok(())
 }
